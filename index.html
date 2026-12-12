@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>STATES SHOP</title>
     <script type="module">
-        // Импорт Firebase
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
@@ -40,20 +39,15 @@
         .logo { font-size: 20px; font-weight: 800; letter-spacing: 0.5px; background: linear-gradient(90deg, #3b82f6, #60a5fa, #2563eb, #3b82f6); background-size: 300% 100%; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: shimmer 3s ease infinite; }
         @keyframes shimmer { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
 
-        header { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: rgba(10, 10, 10, 0.95); backdrop-filter: blur(10px); z-index: 50; animation: slideDown 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-        @keyframes slideDown { from { transform: translateY(-100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-
+        header { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: rgba(10, 10, 10, 0.95); backdrop-filter: blur(10px); z-index: 50; }
         .header-right { display: flex; align-items: center; gap: 8px; }
-        .balance-badge { display: flex; align-items: center; gap: 6px; background: var(--card); padding: 2px 2px 2px 8px; border-radius: 20px; border: 1px solid #333; font-size: 12px; font-weight: 600; cursor: pointer; transition: transform 0.2s; }
+        .balance-badge { display: flex; align-items: center; gap: 6px; background: var(--card); padding: 2px 2px 2px 8px; border-radius: 20px; border: 1px solid #333; font-size: 12px; font-weight: 600; cursor: pointer; }
         .balance-badge svg { width: 16px; height: 16px; color: var(--light-blue); }
         .balance-badge .plus { background: var(--accent); color: white; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; border-radius: 50%; font-weight: bold; font-size: 14px; }
-
         .menu-btn { position: relative; background: var(--card); border: 1px solid #333; border-radius: 50%; width: 32px; height: 32px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 3px; cursor: pointer; }
         .menu-btn span { display: block; width: 14px; height: 2px; background: white; border-radius: 2px; }
-        .menu-btn .notification-dot { position: absolute; top: -1px; right: -1px; width: 8px; height: 8px; background: var(--danger); border-radius: 50%; border: 2px solid var(--bg); }
 
-        main { padding: 16px; max-width: 1200px; margin: 0 auto; animation: fadeIn 0.8s ease forwards; }
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        main { padding: 16px; max-width: 1200px; margin: 0 auto; }
         h1 { font-size: 20px; margin-bottom: 4px; }
         .subtitle { color: var(--gray); font-size: 12px; margin-bottom: 16px; }
 
@@ -63,15 +57,9 @@
         .ticker-item span { color: var(--accent); }
         @keyframes ticker { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
 
-        .search-bar { position: relative; margin-bottom: 16px; }
-        .search-bar input { width: 100%; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 10px 10px 36px; color: white; font-size: 13px; outline: none; }
-        .search-bar svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--gray); }
-
         .grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
         @media (min-width: 768px) { .grid { grid-template-columns: repeat(2, 1fr); } }
-        .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; transition: all 0.4s; cursor: pointer; animation: popIn 0.6s backwards; }
-        .card:hover { border-color: var(--accent); transform: translateY(-6px); }
-        @keyframes popIn { from { opacity: 0; transform: scale(0.95) translateY(20px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+        .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; transition: all 0.4s; }
         .card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
         .flag { font-size: 28px; }
         .card-title { font-weight: 700; font-size: 16px; }
@@ -88,27 +76,32 @@
         .nav-item.active { background: var(--accent); color: white; font-weight: 600; }
         .nav-item svg { width: 16px; height: 16px; }
 
-        /* Экран входа */
-        #auth-screen { position: fixed; inset: 0; background: var(--bg); z-index: 300; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; opacity: 0; visibility: hidden; transition: all 0.5s; }
+        /* --- СТИЛИ ДЛЯ ВХОДА --- */
+        #auth-screen { position: fixed; inset: 0; background: rgba(10, 10, 10, 0.95); backdrop-filter: blur(10px); z-index: 300; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; opacity: 0; visibility: hidden; transition: all 0.4s; }
         #auth-screen.open { opacity: 1; visibility: visible; }
-        .auth-box { background: var(--card); border: 1px solid var(--border); border-radius: 24px; padding: 24px; width: 100%; max-width: 380px; text-align: center; }
+        .auth-box { background: var(--card); border: 1px solid var(--border); border-radius: 24px; padding: 24px; width: 100%; max-width: 380px; text-align: center; transform: scale(0.9); transition: transform 0.4s; }
+        #auth-screen.open .auth-box { transform: scale(1); }
         .auth-logo { font-size: 28px; font-weight: 800; margin-bottom: 8px; background: linear-gradient(90deg, #3b82f6, #60a5fa, #2563eb, #3b82f6); background-size: 300% 100%; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: shimmer 3s ease infinite; }
         .auth-sub { color: var(--gray); font-size: 13px; margin-bottom: 24px; }
         .auth-input { width: 100%; background: #1a1a1a; border: 1px solid var(--border); border-radius: 10px; padding: 14px; font-size: 14px; color: white; outline: none; margin-bottom: 12px; }
+        .auth-input:focus { border-color: var(--accent); }
         .auth-btn { width: 100%; background: var(--accent); color: white; border: none; padding: 14px; border-radius: 10px; font-weight: 700; font-size: 15px; cursor: pointer; margin-bottom: 12px; }
-        .telegram-btn { background: #229ED9; color: white; border: none; padding: 16px; border-radius: 12px; font-weight: 700; font-size: 16px; cursor: pointer; width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 16px; animation: pulse 2s infinite; }
-        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(34, 158, 217, 0.4); } 70% { box-shadow: 0 0 0 15px rgba(34, 158, 217, 0); } 100% { box-shadow: 0 0 0 0 rgba(34, 158, 217, 0); } }
+        .auth-switch { color: var(--gray); font-size: 12px; cursor: pointer; text-decoration: underline; margin-top: 8px; display: inline-block; }
+        .telegram-btn { background: #229ED9; color: white; border: none; padding: 16px; border-radius: 12px; font-weight: 700; font-size: 16px; cursor: pointer; width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 16px; }
 
-        /* Меню профиля (выезжающее) */
+        /* --- СТИЛИ ДЛЯ МЕНЮ --- */
         #profile-menu { position: fixed; top: 0; right: -100%; width: 280px; height: 100%; background: var(--card); border-left: 1px solid var(--border); z-index: 400; padding: 20px; transition: right 0.4s cubic-bezier(0.16, 1, 0.3, 1); display: flex; flex-direction: column; }
         #profile-menu.open { right: 0; }
         .menu-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 399; opacity: 0; visibility: hidden; transition: all 0.3s; }
         .menu-overlay.open { opacity: 1; visibility: visible; }
         .menu-item { display: flex; align-items: center; gap: 12px; padding: 14px; color: var(--text); text-decoration: none; border-radius: 10px; transition: background 0.2s; cursor: pointer; margin-bottom: 4px; }
         .menu-item:hover { background: #222; }
-        .menu-item.danger { color: var(--danger); }
         .menu-item svg { width: 20px; height: 20px; }
         
+        /* Таблетка Выйти */
+        .logout-pill { display: flex; align-items: center; justify-content: center; gap: 8px; background: #000; border: 1px solid #333; color: white; padding: 12px; border-radius: 30px; font-weight: 600; font-size: 14px; cursor: pointer; margin-top: auto; transition: all 0.2s; }
+        .logout-pill:hover { border-color: var(--danger); color: var(--danger); }
+
         .hidden { display: none !important; }
     </style>
 </head>
@@ -116,7 +109,7 @@
 
     <div id="preloader"><div class="spinner"></div></div>
 
-    <!-- Экран входа -->
+    <!-- Экран входа (модалка) -->
     <div id="auth-screen">
         <div class="auth-box" id="auth-box-content"></div>
     </div>
@@ -126,26 +119,16 @@
     <div id="profile-menu">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 24px;">
             <div class="logo" style="font-size:18px;">Меню</div>
-            <button class="close-btn" onclick="toggleProfileMenu()" style="background:none; border:none; color:white; font-size:24px;">&times;</button>
+            <button onclick="toggleProfileMenu()" style="background:none; border:none; color:white; font-size:24px;">&times;</button>
         </div>
-        <div id="menu-user-info" style="margin-bottom: 24px; padding: 12px; background: #1a1a1a; border-radius: 12px; text-align: center;">
+        <div style="margin-bottom: 24px; padding: 12px; background: #1a1a1a; border-radius: 12px; text-align: center;">
             <div style="font-size: 14px; font-weight: 600;" id="menu-email">Гость</div>
         </div>
-        <a class="menu-item" href="https://t.me/States_shop" target="_blank">
-            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
-            Поддержка
-        </a>
-        <a class="menu-item" href="https://t.me/States_shops" target="_blank">
-            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"></path></svg>
-            Наш канал
-        </a>
-        <a class="menu-item" href="https://t.me/MarketStates_bot" target="_blank">
-            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
-            Перейти в бота
-        </a>
-        <div style="flex:1;"></div>
-        <button class="menu-item danger" onclick="handleLogout()">
-            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+        <a class="menu-item" href="https://t.me/States_shop" target="_blank">Поддержка</a>
+        <a class="menu-item" href="https://t.me/States_shops" target="_blank">Наш канал</a>
+        <a class="menu-item" href="https://t.me/MarketStates_bot" target="_blank">Перейти в бота</a>
+        
+        <button class="logout-pill" onclick="handleLogout()" id="logout-btn" style="display: none;">
             Выйти
         </button>
     </div>
@@ -155,85 +138,58 @@
         <div class="header-right">
             <div class="balance-badge" onclick="alert('Пополнение в разработке')">
                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
-                <span id="header-balance">0 ₽</span>
+                <span>0 ₽</span>
                 <div class="plus">+</div>
             </div>
             <div class="menu-btn" onclick="toggleProfileMenu()">
                 <span></span><span></span><span></span>
-                <div class="notification-dot"></div>
             </div>
         </div>
     </header>
 
     <main id="main-content" class="hidden">
         <h1>Каталог аккаунтов</h1>
-        <p class="subtitle" id="count-display">5 товаров</p>
         <div class="ticker-wrap"><div class="ticker" id="ticker"></div></div>
-        <div class="search-bar">
-            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-            <input type="text" id="search-input" placeholder="Поиск товаров...">
-        </div>
         <div class="grid" id="catalog-grid"></div>
     </main>
 
-    <nav class="nav-pill hidden" id="main-nav">
-        <a href="#" class="nav-item active"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>Каталог</a>
-        <a href="#" class="nav-item" onclick="alert('В разработке'); return false;"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>Пополнить</a>
-        <a href="#" class="nav-item" onclick="toggleProfileMenu(); return false;"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>Профиль</a>
-    </nav>
-
     <script>
-        // --- НАСТРОЙКИ ---
-        const BOT_USERNAME = 'MarketStates_bot';
-
-        let currentUser = null;
         const products = [
-            { id: 1, country: 'Мавритания (+222)', flag: '🇲🇷', price: 310, stars: 350, guarantee: '2 часа', popularity: 4, desc: 'VPN страны.' },
-            { id: 2, country: 'Великобритания (+44)', flag: '🇬🇧', price: 190, stars: 225, guarantee: '24 часа', popularity: 5, desc: 'VPN UK.' },
-            { id: 3, country: 'Япония (+81)', flag: '🇯🇵', price: 170, stars: 200, guarantee: '24 часа', popularity: 3, desc: 'VPN Japan.' },
-            { id: 4, country: 'Таиланд (+66)', flag: '🇹🇭', price: 170, stars: 200, guarantee: '12 часов', popularity: 2, desc: 'VPN Thailand.' },
-            { id: 5, country: 'США (+1)', flag: '🇺🇸', price: 117, stars: 125, guarantee: '12 часов', popularity: 1, desc: 'VPN USA.' }
+            { id: 1, country: 'Мавритания (+222)', flag: '🇲🇷', price: 310, desc: 'VPN страны.' },
+            { id: 2, country: 'Великобритания (+44)', flag: '🇬🇧', price: 190, desc: 'VPN UK.' },
+            { id: 3, country: 'Япония (+81)', flag: '🇯🇵', price: 170, desc: 'VPN Japan.' }
         ];
 
-        // --- ИНИЦИАЛИЗАЦИЯ ---
         window.addEventListener('load', () => {
             setTimeout(() => document.getElementById('preloader').classList.add('hidden'), 600);
-            checkFirebaseAuth();
+            
+            // Слушаем Firebase
+            if (window.firebaseAuth) {
+                onAuthStateChanged(window.firebaseAuth, (user) => {
+                    if (user) {
+                        document.getElementById('auth-screen').classList.remove('open');
+                        document.getElementById('main-content').classList.remove('hidden');
+                        document.getElementById('menu-email').textContent = user.email;
+                        document.getElementById('logout-btn').style.display = 'flex';
+                        renderCatalog();
+                    } else {
+                        // Если не вошел - показываем экран входа
+                        showEmailAuth();
+                    }
+                });
+            }
         });
 
-        function checkFirebaseAuth() {
-            const auth = window.firebaseAuth;
-            if (!auth) {
-                showEmailAuth(); // Если Firebase не загрузился, показываем форму
-                return;
-            }
-            
-            onAuthStateChanged(auth, (user) => {
-                if (user) {
-                    currentUser = user;
-                    document.getElementById('auth-screen').classList.remove('open');
-                    document.getElementById('main-content').classList.remove('hidden');
-                    document.getElementById('main-nav').classList.remove('hidden');
-                    document.getElementById('menu-email').textContent = user.email || 'Telegram User';
-                    renderCatalog();
-                } else {
-                    showEmailAuth();
-                }
-            });
-        }
-
-        // --- ЭКРАН ВХОДА ---
         function showEmailAuth() {
             const box = document.getElementById('auth-box-content');
             box.innerHTML = `
                 <div class="auth-logo">STATES SHOP</div>
-                <div class="auth-sub">Вход в личный кабинет</div>
+                <div class="auth-sub">Вход или регистрация</div>
                 <input type="email" id="auth-email" class="auth-input" placeholder="Почта">
                 <input type="password" id="auth-pass" class="auth-input" placeholder="Пароль">
                 <button class="auth-btn" onclick="handleLogin()">Войти</button>
-                <button class="auth-btn" style="background:transparent; border:1px solid var(--border);" onclick="handleRegister()">Регистрация</button>
-                <button class="telegram-btn" onclick="handleTelegramLogin()">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .24z"/></svg>
+                <button class="auth-btn" style="background:transparent; border:1px solid var(--border);" onclick="handleRegister()">Зарегистрироваться</button>
+                <button class="telegram-btn" onclick="alert('Вход через Telegram будет позже')">
                     Войти через Telegram
                 </button>
             `;
@@ -256,20 +212,10 @@
                 const { createUserWithEmailAndPassword, sendEmailVerification } = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js");
                 const userCredential = await createUserWithEmailAndPassword(window.firebaseAuth, email, pass);
                 await sendEmailVerification(userCredential.user);
-                alert('Письмо с ссылкой для подтверждения отправлено на почту. Перейдите по ней, затем войдите.');
+                alert('Письмо отправлено! Проверьте почту.');
             } catch (e) { alert('Ошибка: ' + e.message); }
         }
 
-        function handleTelegramLogin() {
-            // Заглушка для Telegram входа, если открыто не в TG
-            if (window.Telegram && window.Telegram.WebApp) {
-                alert('Вход через Telegram выполняется автоматически');
-            } else {
-                window.location.href = `https://t.me/${BOT_USERNAME}`;
-            }
-        }
-
-        // --- МЕНЮ ---
         function toggleProfileMenu() {
             document.getElementById('profile-menu').classList.toggle('open');
             document.getElementById('menu-overlay').classList.toggle('open');
@@ -280,33 +226,16 @@
             location.reload();
         }
 
-        // --- КАТАЛОГ ---
         function renderCatalog() {
             const grid = document.getElementById('catalog-grid');
-            grid.innerHTML = products.map((p, index) => `
-                <div class="card" style="animation-delay: ${index * 0.1}s">
+            grid.innerHTML = products.map(p => `
+                <div class="card">
                     <div class="card-header"><span class="flag">${p.flag}</span><span class="card-title">${p.country}</span></div>
-                    <div class="tags"><span class="tag vpn">🌐 VPN</span><span class="tag">⏱ ${p.guarantee}</span></div>
                     <div class="card-desc">${p.desc}</div>
                     <div class="card-footer"><div class="price">${p.price} ₽</div><button class="buy-btn">Купить</button></div>
                 </div>
             `).join('');
-            document.getElementById('count-display').textContent = `${products.length} товаров`;
         }
-
-        // Лента
-        function initTicker() {
-            const ticker = document.getElementById('ticker');
-            const names = ['kir3fj', 'goga', 'andrey', 'max'];
-            const items = [];
-            for (let i = 0; i < 10; i++) {
-                const name = names[Math.floor(Math.random() * names.length)];
-                const p = products[Math.floor(Math.random() * products.length)];
-                items.push(`<div class="ticker-item"><span>${name}</span> — куплено ${p.flag} ${p.country}</div>`);
-            }
-            ticker.innerHTML = items.join('') + items.join('');
-        }
-        initTicker();
     </script>
 </body>
 </html>
