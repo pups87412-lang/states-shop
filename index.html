@@ -15,7 +15,6 @@
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', system-ui, sans-serif; }
         body { background-color: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 90px; overflow-x: hidden; }
 
-        /* Прелоадер */
         #preloader { position: fixed; inset: 0; background: var(--bg); z-index: 9999; display: flex; justify-content: center; align-items: center; transition: opacity 0.6s, visibility 0.6s; }
         #preloader.hidden { opacity: 0; visibility: hidden; }
         .spinner { width: 50px; height: 50px; border: 4px solid rgba(59, 130, 246, 0.2); border-top-color: var(--accent); border-radius: 50%; animation: spin 1s linear infinite; }
@@ -75,7 +74,7 @@
         .nav-item svg { width: 16px; height: 16px; }
 
         /* Меню */
-        #profile-menu { position: fixed; top: 0; right: -100%; width: 280px; height: 100%; background: var(--card); border-left: 1px solid var(--border); z-index: 400; padding: 20px; transition: right 0.4s cubic-bezier(0.16, 1, 0.3, 1); display: flex; flex-direction: column; }
+        #profile-menu { position: fixed; top: 0; right: -100%; width: 280px; height: 100%; background: var(--card); border-left: 1px solid var(--border); z-index: 400; padding: 20px; transition: right 0.4s cubic-bezier(0.16, 1, 0.3, 1); display: flex; flex-direction: column; overflow-y: auto; }
         #profile-menu.open { right: 0; }
         .menu-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 399; opacity: 0; visibility: hidden; transition: all 0.3s; }
         .menu-overlay.open { opacity: 1; visibility: visible; }
@@ -99,6 +98,14 @@
         .method-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; background: #2a2a2a; }
         .topup-btn { width: 100%; background: var(--accent); color: white; border: none; padding: 16px; border-radius: 12px; font-weight: 700; font-size: 16px; cursor: pointer; }
 
+        /* Внутренние страницы (демо) */
+        .page-content { animation: fadeIn 0.4s; }
+        .page-title { font-size: 22px; font-weight: 800; margin-bottom: 12px; }
+        .page-box { background: var(--card); border: 1px solid var(--border); padding: 16px; border-radius: 16px; margin-bottom: 16px; }
+        .page-box h3 { font-size: 16px; margin-bottom: 8px; }
+        .page-box p { font-size: 13px; color: var(--gray); line-height: 1.5; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
         .hidden { display: none !important; }
     </style>
 </head>
@@ -116,12 +123,11 @@
         <div style="margin-bottom: 24px; padding: 12px; background: #1a1a1a; border-radius: 12px; text-align: center;">
             <div style="font-size: 14px; font-weight: 600;">Гость</div>
         </div>
-        <a class="menu-item" href="#" onclick="showDemo('Новости')">📰 Новости</a>
-        <a class="menu-item" href="#" onclick="showDemo('Рефералы')">🔗 Рефералы</a>
-        <a class="menu-item" href="#" onclick="showDemo('Промокоды')">🎁 Промокоды</a>
-        <a class="menu-item" href="#" onclick="openTopupModal()">💳 Пополнить</a>
-        <a class="menu-item" href="#" onclick="showDemo('Профиль')">👤 Профиль</a>
-        <a class="menu-item" href="#" onclick="showDemo('Каталог')">🛍️ Каталог</a>
+        <a class="menu-item" href="#" onclick="showPage('news')">📰 Новости</a>
+        <a class="menu-item" href="#" onclick="showPage('referrals')">🔗 Рефералы</a>
+        <a class="menu-item" href="#" onclick="showPage('promocodes')">🎁 Промокоды</a>
+        <a class="menu-item" href="#" onclick="showPage('profile')">👤 Профиль</a>
+        <a class="menu-item" href="#" onclick="showPage('catalog')">🛍️ Каталог</a>
         
         <a class="menu-item" href="https://t.me/States_shop" target="_blank">Поддержка</a>
         <a class="menu-item" href="https://t.me/States_shops" target="_blank">Наш канал</a>
@@ -181,35 +187,40 @@
         </div>
     </header>
 
-    <main>
-        <h1>Каталог аккаунтов</h1>
-        <p class="subtitle" id="count-display">5 товаров</p>
-        <div class="ticker-wrap"><div class="ticker" id="ticker"></div></div>
-        
-        <div class="search-bar">
-            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-            <input type="text" id="search-input" placeholder="Поиск товаров...">
-        </div>
+    <main id="app-main">
+        <div id="catalog-view" class="page-content">
+            <h1>Каталог аккаунтов</h1>
+            <p class="subtitle" id="count-display">5 товаров</p>
+            <div class="ticker-wrap"><div class="ticker" id="ticker"></div></div>
+            
+            <div class="search-bar">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                <input type="text" id="search-input" placeholder="Поиск товаров...">
+            </div>
 
-        <div class="sort-row">
-            <span id="found-count">Найдено: 5</span>
-            <div style="position:relative;">
-                <button class="sort-btn" id="sort-btn"><span id="sort-label">Дешевле</span></button>
-                <div class="sort-dropdown" id="sort-dropdown">
-                    <div class="sort-option" data-value="popular">Популярное</div>
-                    <div class="sort-option selected" data-value="cheap">Дешевле</div>
-                    <div class="sort-option" data-value="expensive">Дороже</div>
+            <div class="sort-row">
+                <span id="found-count">Найдено: 5</span>
+                <div style="position:relative;">
+                    <button class="sort-btn" id="sort-btn"><span id="sort-label">Дешевле</span></button>
+                    <div class="sort-dropdown" id="sort-dropdown">
+                        <div class="sort-option" data-value="popular">Популярное</div>
+                        <div class="sort-option selected" data-value="cheap">Дешевле</div>
+                        <div class="sort-option" data-value="expensive">Дороже</div>
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <div class="grid" id="catalog-grid"></div>
+            <div class="grid" id="catalog-grid"></div>
+        </div>
+        
+        <!-- Сюда будут вставляться страницы -->
+        <div id="page-view" class="hidden"></div>
     </main>
 
     <nav class="nav-pill">
-        <a href="#" class="nav-item active"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>Каталог</a>
+        <a href="#" class="nav-item active" onclick="showPage('catalog'); return false;"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>Каталог</a>
         <a href="#" class="nav-item" onclick="openTopupModal(); return false;"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>Пополнить</a>
-        <a href="#" class="nav-item" onclick="toggleProfileMenu(); return false;"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>Профиль</a>
+        <a href="#" class="nav-item" onclick="showPage('profile'); return false;"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>Профиль</a>
     </nav>
 
     <script>
@@ -275,14 +286,79 @@
             document.getElementById('product-modal').classList.add('open');
         }
 
+        // --- СТРАНИЦЫ ---
+        function showPage(page) {
+            toggleProfileMenu(); // Закрываем меню
+            
+            const catalogView = document.getElementById('catalog-view');
+            const pageView = document.getElementById('page-view');
+
+            if (page === 'catalog') {
+                catalogView.classList.remove('hidden');
+                pageView.classList.add('hidden');
+                pageView.innerHTML = '';
+                return;
+            }
+
+            catalogView.classList.add('hidden');
+            pageView.classList.remove('hidden');
+
+            let content = '';
+            if (page === 'news') {
+                content = `
+                    <div class="page-title">📰 Новости</div>
+                    <div class="page-box">
+                        <h3>Обновление ассортимента</h3>
+                        <p>Сегодня добавили новые аккаунты из Японии и Великобритании. Успейте купить по низкой цене!</p>
+                    </div>
+                    <div class="page-box">
+                        <h3>Технические работы</h3>
+                        <p>15 декабря с 21:15 до 22:15 возможны перебои в работе сайта. Приносим извинения за неудобства.</p>
+                    </div>
+                `;
+            } else if (page === 'referrals') {
+                content = `
+                    <div class="page-title">🔗 Реферальная программа</div>
+                    <div class="page-box">
+                        <h3>Приглашай друзей — получай 5%</h3>
+                        <p>Делись своей ссылкой и получай процент с каждого пополнения друга. Вывод от 100 ₽.</p>
+                        <div style="margin-top: 12px; background: #1a1a1a; padding: 10px; border-radius: 8px; font-size: 12px; color: var(--gray);">
+                            Ваша ссылка: https://t.me/MarketStates_bot?start=ref_123
+                        </div>
+                    </div>
+                `;
+            } else if (page === 'promocodes') {
+                content = `
+                    <div class="page-title">🎁 Промокоды</div>
+                    <div class="page-box">
+                        <h3>Активация</h3>
+                        <p style="margin-bottom: 12px;">Введите код и получите бонус на баланс.</p>
+                        <input type="text" class="topup-input" placeholder="Введите промокод..." style="margin-bottom: 12px;">
+                        <button class="topup-btn" onclick="alert('Промокод активирован (демо)')">Активировать</button>
+                    </div>
+                `;
+            } else if (page === 'profile') {
+                content = `
+                    <div class="page-title">👤 Профиль</div>
+                    <div class="page-box" style="text-align:center;">
+                        <div style="width: 60px; height: 60px; background: #222; border-radius: 50%; margin: 0 auto 12px;"></div>
+                        <h3 style="margin-bottom: 4px;">Гость</h3>
+                        <p>ID: 000000000</p>
+                        <div style="margin-top: 16px; display: flex; gap: 8px;">
+                            <button class="topup-btn" style="background:#222; color:white;" onclick="alert('Демо')">Настройки</button>
+                            <button class="topup-btn" style="background:#222; color:white;" onclick="alert('Демо')">Подарить</button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            pageView.innerHTML = content;
+        }
+
         // --- ВСПОМОГАТЕЛЬНЫЕ ---
         function toggleProfileMenu() {
             document.getElementById('profile-menu').classList.toggle('open');
             document.getElementById('menu-overlay').classList.toggle('open');
-        }
-
-        function showDemo(name) {
-            alert(`Раздел "${name}" находится в разработке.`);
         }
 
         function openTopupModal() { document.getElementById('topup-modal').classList.add('open'); }
