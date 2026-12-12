@@ -6,228 +6,586 @@
     <title>STATES SHOP</title>
     <style>
         :root {
-            --bg: #0a0a0a;
-            --card: #151515;
-            --accent: #FFD700;
-            --text: #ffffff;
-            --gray: #888888;
+            --bg: #0a0a0a; --card: #151515; 
+            --accent: #3b82f6; --accent-hover: #2563eb; 
+            --text: #ffffff; --gray: #888888; --border: #222222; --danger: #ef4444;
+            --light-blue: #60a5fa;
         }
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Inter', system-ui, sans-serif;
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', system-ui, sans-serif; }
+        body { background-color: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 90px; overflow-x: hidden; }
+
+        /* Прелоадер */
+        #preloader {
+            position: fixed; inset: 0; background: var(--bg); z-index: 9999;
+            display: flex; justify-content: center; align-items: center;
+            transition: opacity 0.6s ease, visibility 0.6s ease;
         }
-        body {
-            background-color: var(--bg);
-            color: var(--text);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
+        #preloader.hidden { opacity: 0; visibility: hidden; }
+        .spinner {
+            width: 50px; height: 50px; border: 4px solid rgba(59, 130, 246, 0.2);
+            border-top-color: var(--accent); border-radius: 50%;
+            animation: spin 1s linear infinite;
         }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* Переливающийся логотип */
         .logo {
-            font-size: 24px;
-            font-weight: 800;
-            letter-spacing: 1px;
-            background: linear-gradient(90deg, #FFD700, #FFF8DC, #FFC107, #FFD700);
-            background-size: 300% 100%;
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            font-size: 20px; font-weight: 800; letter-spacing: 0.5px;
+            background: linear-gradient(90deg, #3b82f6, #60a5fa, #2563eb, #3b82f6);
+            background-size: 300% 100%; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
             animation: shimmer 3s ease infinite;
         }
-        @keyframes shimmer {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
-        }
+        @keyframes shimmer { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+
+        /* Шапка */
         header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 16px 20px;
-            border-bottom: 1px solid #222;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 10px 16px; border-bottom: 1px solid var(--border);
+            position: sticky; top: 0; background: rgba(10, 10, 10, 0.95); backdrop-filter: blur(10px); z-index: 50;
+            animation: slideDown 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
+        @keyframes slideDown { from { transform: translateY(-100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        .header-right {
+            display: flex; align-items: center; gap: 8px;
+        }
+
+        /* Плашка баланса */
         .balance-badge {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            background: var(--card);
-            padding: 6px 10px;
-            border-radius: 20px;
-            border: 1px solid #333;
-        }
-        .balance-badge span { font-weight: 600; font-size: 14px; }
-        .balance-badge .plus {
-            background: var(--accent);
-            color: black;
-            width: 20px;
-            height: 20px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 50%;
-            font-weight: bold;
-            font-size: 14px;
-        }
-        main {
-            padding: 20px;
-            max-width: 1200px;
-            margin: 0 auto;
-            width: 100%;
-            flex: 1;
-        }
-        h1 { font-size: 22px; margin-bottom: 6px; }
-        .subtitle { color: var(--gray); font-size: 13px; margin-bottom: 20px; }
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-            gap: 12px;
-        }
-        .card {
-            background: var(--card);
-            border: 1px solid #222;
-            border-radius: 12px;
-            padding: 14px;
-            transition: border-color 0.2s;
-        }
-        .card:hover { border-color: var(--accent); }
-        .card-header {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            margin-bottom: 10px;
-        }
-        .flag { font-size: 20px; }
-        .card-title { font-weight: 600; font-size: 14px; }
-        .tags { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
-        .tag {
-            font-size: 10px;
-            padding: 3px 6px;
-            border-radius: 4px;
-            background: #222;
-            color: var(--gray);
-        }
-        .tag.spam { background: rgba(239, 68, 68, 0.2); color: #ef4444; }
-        .card-footer {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .price { font-size: 18px; font-weight: 700; color: var(--accent); }
-        .buy-btn {
-            background: var(--accent);
-            color: black;
-            border: none;
-            padding: 5px 10px;
-            border-radius: 6px;
-            font-weight: 600;
+            display: flex; align-items: center; gap: 6px;
+            background: var(--card); padding: 2px 2px 2px 8px; border-radius: 20px; border: 1px solid #333;
+            font-size: 12px; font-weight: 600; transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
             cursor: pointer;
-            font-size: 12px;
         }
-        .buy-btn:hover { background: #e6c200; }
-        nav {
-            display: flex;
-            justify-content: space-around;
-            padding: 12px;
-            border-top: 1px solid #222;
-            background: var(--card);
-            position: sticky;
-            bottom: 0;
+        .balance-badge:hover { transform: scale(1.02); border-color: var(--accent); }
+        
+        .balance-badge svg { width: 16px; height: 16px; color: var(--light-blue); }
+        
+        .balance-badge .plus {
+            background: var(--accent); color: white; width: 24px; height: 24px;
+            display: flex; align-items: center; justify-content: center; border-radius: 50%; font-weight: bold; font-size: 14px;
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), background 0.3s;
         }
-        nav a {
-            color: var(--gray);
-            text-decoration: none;
-            font-size: 11px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 4px;
+        .balance-badge:hover .plus { transform: scale(1.1); background: var(--accent-hover); }
+
+        /* Кнопка меню (гамбургер) */
+        .menu-btn {
+            position: relative;
+            background: var(--card); border: 1px solid #333; border-radius: 50%;
+            width: 32px; height: 32px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 3px;
+            cursor: pointer; transition: all 0.3s ease;
         }
-        nav a.active { color: var(--accent); }
+        .menu-btn:hover { border-color: var(--accent); }
+        .menu-btn span {
+            display: block; width: 14px; height: 2px; background: white; border-radius: 2px;
+            transition: all 0.3s ease;
+        }
+        .menu-btn .notification-dot {
+            position: absolute; top: -1px; right: -1px; width: 8px; height: 8px;
+            background: var(--danger); border-radius: 50%; border: 2px solid var(--bg);
+        }
+
+        main { padding: 16px; max-width: 1200px; margin: 0 auto; animation: fadeIn 0.8s ease forwards; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        h1 { font-size: 20px; margin-bottom: 4px; }
+        .subtitle { color: var(--gray); font-size: 12px; margin-bottom: 16px; }
+
+        /* Лента */
+        .ticker-wrap {
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: 8px; overflow: hidden; margin-bottom: 20px;
+            height: 32px; display: flex; align-items: center;
+        }
+        .ticker { display: flex; white-space: nowrap; animation: ticker 35s linear infinite; }
+        .ticker:hover { animation-play-state: paused; }
+        .ticker-item { font-size: 11px; color: var(--gray); padding: 0 12px; display: flex; align-items: center; gap: 4px; }
+        .ticker-item span { color: var(--accent); }
+        @keyframes ticker { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+        .search-bar { position: relative; margin-bottom: 16px; }
+        .search-bar input {
+            width: 100%; background: var(--card); border: 1px solid var(--border);
+            border-radius: 10px; padding: 10px 10px 10px 36px; color: white; font-size: 13px; outline: none;
+            transition: border-color 0.4s ease, box-shadow 0.4s ease;
+        }
+        .search-bar input:focus { border-color: var(--accent); box-shadow: 0 0 10px rgba(59, 130, 246, 0.2); }
+        .search-bar svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--gray); }
+
+        /* Сортировка */
+        .sort-row { 
+            display: flex; justify-content: space-between; align-items: center; 
+            margin-bottom: 16px; font-size: 12px; color: var(--gray); 
+            position: relative;
+        }
+        
+        .sort-btn {
+            background: var(--card); border: 1px solid var(--border); color: white;
+            padding: 6px 12px; border-radius: 8px; font-size: 12px; cursor: pointer;
+            display: flex; align-items: center; gap: 6px;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            outline: none; font-weight: 500;
+        }
+        .sort-btn:hover { border-color: var(--accent); }
+        .sort-btn.active { border-color: var(--accent); }
+        
+        .sort-btn svg { width: 12px; height: 12px; transition: transform 0.3s ease; color: var(--gray); }
+        .sort-btn.active svg { transform: rotate(180deg); color: var(--accent); }
+
+        .sort-dropdown {
+            position: absolute; right: 0; top: 100%; margin-top: 6px;
+            background: #222; border: 1px solid #333; border-radius: 10px;
+            width: 150px; padding: 4px; z-index: 60;
+            opacity: 0; visibility: hidden; transform: translateY(-8px) scale(0.95);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .sort-dropdown.open { opacity: 1; visibility: visible; transform: translateY(0) scale(1); }
+
+        .sort-option {
+            padding: 8px 10px; font-size: 12px; color: white; border-radius: 6px;
+            cursor: pointer; display: flex; align-items: center; gap: 6px;
+            transition: background 0.2s;
+        }
+        .sort-option:hover { background: #333; }
+        .sort-option.selected { color: var(--accent); font-weight: 600; }
+        .sort-option svg { width: 14px; height: 14px; opacity: 0; transition: opacity 0.2s; color: var(--accent); }
+        .sort-option.selected svg { opacity: 1; }
+
+        /* Крупные карточки */
+        .grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+        @media (min-width: 768px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+
+        .card {
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: 16px; padding: 16px; display: flex; flex-direction: column;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); cursor: pointer;
+            animation: popIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+            position: relative; overflow: hidden;
+        }
+        .card::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.05) 0%, transparent 100%);
+            opacity: 0; transition: opacity 0.4s ease;
+        }
+        .card:hover { 
+            border-color: var(--accent); 
+            transform: translateY(-6px); 
+            box-shadow: 0 12px 24px rgba(59, 130, 246, 0.15); 
+        }
+        .card:hover::before { opacity: 1; }
+        @keyframes popIn { from { opacity: 0; transform: scale(0.95) translateY(20px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+
+        .card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+        .flag { font-size: 28px; }
+        .card-title { font-weight: 700; font-size: 16px; line-height: 1.2; }
+        
+        .tags { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+        .tag { font-size: 10px; padding: 3px 8px; border-radius: 4px; background: #222; color: var(--gray); font-weight: 500; }
+        .tag.vpn { background: rgba(59, 130, 246, 0.2); color: var(--light-blue); }
+        
+        .card-desc { font-size: 12px; color: var(--gray); line-height: 1.4; margin-bottom: 16px; flex-grow: 1; }
+
+        .card-footer { display: flex; justify-content: space-between; align-items: center; margin-top: auto; border-top: 1px solid var(--border); padding-top: 12px; }
+        .price-block { display: flex; flex-direction: column; }
+        .price { font-size: 20px; font-weight: 800; color: var(--accent); }
+        .price-stars { font-size: 11px; color: var(--gray); }
+        
+        .buy-btn {
+            background: var(--accent); color: white; border: none;
+            padding: 8px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13px;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .buy-btn:hover { background: var(--accent-hover); transform: scale(1.05); }
+        .buy-btn:active { transform: scale(0.95); }
+
+        /* Плавающая таблетка */
+        .nav-pill {
+            position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+            background: rgba(21, 21, 21, 0.95); backdrop-filter: blur(10px);
+            border: 1px solid var(--border); border-radius: 50px;
+            display: flex; justify-content: center; align-items: center; gap: 4px;
+            padding: 4px; width: auto; z-index: 100;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes slideUp { from { transform: translate(-50%, 100%); } to { transform: translate(-50%, 0); } }
+
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            color: var(--gray); text-decoration: none; font-size: 8px; gap: 2px;
+            width: 55px; height: 40px; border-radius: 22px; transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .nav-item:hover:not(.active) { color: white; background: #2a2a2a; }
+        .nav-item.active { background: var(--accent); color: white; font-weight: 600; }
+        .nav-item svg { width: 16px; height: 16px; transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+        .nav-item:hover svg { transform: scale(1.15); }
+
+        /* Модальное окно */
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(0px);
+            display: flex; align-items: center; justify-content: center; z-index: 200; padding: 16px;
+            opacity: 0; visibility: hidden; 
+            transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.5s, backdrop-filter 0.5s;
+        }
+        .modal-overlay.open { opacity: 1; visibility: visible; backdrop-filter: blur(8px); }
+        
+        .modal {
+            background: var(--card); border: 1px solid var(--border); border-radius: 24px;
+            width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto; padding: 20px;
+            transform: scale(0.85) translateY(30px); opacity: 0;
+            transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            will-change: transform, opacity;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+        }
+        .modal-overlay.open .modal { transform: scale(1) translateY(0); opacity: 1; }
+
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .modal-title { font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+        .close-btn { background: none; border: none; color: var(--gray); font-size: 24px; cursor: pointer; transition: color 0.3s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); padding: 4px; }
+        .close-btn:hover { color: var(--danger); transform: rotate(90deg); }
+        .modal-price { font-size: 24px; font-weight: 800; color: var(--accent); margin-bottom: 2px; }
+        .modal-price-stars { font-size: 12px; color: var(--gray); margin-bottom: 12px; display: block; }
+        
+        .modal-tag { display: inline-block; background: #1a1a2e; color: #8ab4f8; font-size: 10px; padding: 3px 6px; border-radius: 4px; margin-bottom: 12px; font-weight: 600;}
+        .modal-text { font-size: 13px; color: #ccc; line-height: 1.5; margin-bottom: 12px; background: #1a1a1a; padding: 10px; border-radius: 8px; }
+        .modal-text strong { color: var(--danger); }
+        .modal-list { list-style: none; padding: 0; margin-bottom: 12px; font-size: 12px; color: var(--gray); }
+        .modal-list li { margin-bottom: 4px; }
+        
+        .modal-badges { display: flex; gap: 8px; margin-bottom: 12px; }
+        .modal-badge { flex: 1; background: #1a1a1a; padding: 10px; border-radius: 8px; font-size: 12px; border: 1px solid #222;}
+        .modal-badge span { display: block; color: var(--gray); font-size: 10px; margin-bottom: 2px; }
+        .modal-badge strong { color: white; font-weight: 600;}
+        
+        .modal-balance { background: #1a1a1a; padding: 12px; border-radius: 8px; margin-bottom: 12px; border: 1px solid #222;}
+        .modal-balance span { font-size: 11px; color: var(--gray); }
+        .modal-balance div { font-size: 18px; font-weight: 700; margin-top: 2px; }
+        
+        .modal-btn-main {
+            width: 100%; background: var(--accent); color: white; border: none;
+            padding: 14px; border-radius: 10px; font-weight: 700; font-size: 15px; cursor: pointer; margin-bottom: 8px;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .modal-btn-main:hover { background: var(--accent-hover); transform: translateY(-2px); box-shadow: 0 5px 15px rgba(59, 130, 246, 0.3); }
+        .modal-btn-main:active { transform: translateY(0) scale(0.98); }
+        
+        .modal-btn-gift {
+            width: 100%; background: transparent; color: white; border: 1px solid var(--border);
+            padding: 12px; border-radius: 10px; font-weight: 600; font-size: 13px; cursor: pointer; margin-bottom: 12px;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .modal-btn-gift:hover { background: #222; }
+        
+        .modal-footer-text { text-align: center; font-size: 10px; color: var(--gray); line-height: 1.4; }
     </style>
 </head>
 <body>
 
+    <!-- Прелоадер -->
+    <div id="preloader">
+        <div class="spinner"></div>
+    </div>
+
     <header>
         <div class="logo">STATES SHOP</div>
-        <div class="balance-badge">
-            <span>0 ₽</span>
-            <div class="plus">+</div>
+        <div class="header-right">
+            <div class="balance-badge">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
+                <span>0 ₽</span>
+                <div class="plus">+</div>
+            </div>
+            <div class="menu-btn">
+                <span></span><span></span><span></span>
+                <div class="notification-dot"></div>
+            </div>
         </div>
     </header>
 
     <main>
         <h1>Каталог аккаунтов</h1>
-        <p class="subtitle">39 товаров • автодоставка и гарантия</p>
+        <p class="subtitle" id="count-display">5 товаров • автодоставка и гарантия</p>
 
-        <div class="grid">
-            <div class="card">
-                <div class="card-header">
-                    <span class="flag">🇲🇲</span>
-                    <span class="card-title">Мьянма [+95]</span>
-                </div>
-                <div class="tags">
-                    <span class="tag spam">Спам-блок</span>
-                    <span class="tag">2 часа</span>
-                </div>
-                <div class="card-footer">
-                    <span class="price">29 ₽</span>
-                    <button class="buy-btn">Купить</button>
-                </div>
-            </div>
+        <div class="ticker-wrap">
+            <div class="ticker" id="ticker"></div>
+        </div>
 
-            <div class="card">
-                <div class="card-header">
-                    <span class="flag">🇮🇳</span>
-                    <span class="card-title">Индия [+91]</span>
-                </div>
-                <div class="tags">
-                    <span class="tag spam">Спам-блок</span>
-                    <span class="tag">3 часа</span>
-                </div>
-                <div class="card-footer">
-                    <span class="price">39 ₽</span>
-                    <button class="buy-btn">Купить</button>
-                </div>
-            </div>
+        <div class="search-bar">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            <input type="text" id="search-input" placeholder="Поиск товаров...">
+        </div>
 
-            <div class="card">
-                <div class="card-header">
-                    <span class="flag">🇺🇸</span>
-                    <span class="card-title">США [+1]</span>
-                </div>
-                <div class="tags">
-                    <span class="tag spam">Спам-блок</span>
-                    <span class="tag">5 часов</span>
-                </div>
-                <div class="card-footer">
-                    <span class="price">39 ₽</span>
-                    <button class="buy-btn">Купить</button>
-                </div>
-            </div>
-
-            <div class="card">
-                <div class="card-header">
-                    <span class="flag">🇨🇴</span>
-                    <span class="card-title">Колумбия</span>
-                </div>
-                <div class="tags">
-                    <span class="tag">Без спама</span>
-                    <span class="tag">4 часа</span>
-                </div>
-                <div class="card-footer">
-                    <span class="price">49 ₽</span>
-                    <button class="buy-btn">Купить</button>
+        <div class="sort-row">
+            <span id="found-count">Найдено: 5</span>
+            
+            <div class="sort-wrapper">
+                <button class="sort-btn" id="sort-btn">
+                    <span id="sort-label">Дешевле</span>
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                </button>
+                <div class="sort-dropdown" id="sort-dropdown">
+                    <div class="sort-option" data-value="popular">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                        Популярное
+                    </div>
+                    <div class="sort-option selected" data-value="cheap">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                        Дешевле
+                    </div>
+                    <div class="sort-option" data-value="expensive">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                        Дороже
+                    </div>
                 </div>
             </div>
         </div>
+
+        <div class="grid" id="catalog-grid"></div>
     </main>
 
-    <nav>
-        <a href="#" class="active">Каталог</a>
-        <a href="#">Пополнить</a>
-        <a href="#">Профиль</a>
+    <!-- Плавающая таблетка -->
+    <nav class="nav-pill">
+        <a href="#" class="nav-item active">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+            Каталог
+        </a>
+        <a href="#" class="nav-item">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
+            Пополнить
+        </a>
+        <a href="#" class="nav-item">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+            Профиль
+        </a>
     </nav>
 
+    <!-- Модальное окно товара -->
+    <div class="modal-overlay" id="product-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title" id="modal-title">🇲🇷 Мавритания (+222)</div>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-tag">Telegram Accounts</div>
+            <div class="modal-price" id="modal-price">310 ₽</div>
+            <span class="modal-price-stars" id="modal-price-stars">или 350 ⭐</span>
+            
+            <div class="modal-text" id="modal-desc" style="margin-top: 8px;">
+                💎 Желательно заходить с VPN/Proxy той страны, которую покупаете.<br><br>
+                <strong>⚠️ ПЕРЕД ПОКУПКОЙ ОБЯЗАТЕЛЬНО ОЗНАКОМЬТЕСЬ С ПРАВИЛАМИ</strong>
+            </div>
+
+            <ul class="modal-list">
+                <li>– Гарантия: <span id="modal-guarantee">2 часа</span></li>
+                <li>– Авто-выдача товара</li>
+                <li>– Получение кода на момент покупки</li>
+                <li>– Если при заходе выходит плашка "Платные СМС", то входите через @DevGramNews // SwiftGram</li>
+            </ul>
+
+            <div class="modal-list" style="color: #aaa;">
+                <li>• Отзывы – @statesshop_reviews</li>
+                <li>• Наш канал – @statesshop</li>
+            </div>
+
+            <div class="modal-badges">
+                <div class="modal-badge">
+                    <span>В наличии</span>
+                    <strong>Автодоставка</strong>
+                </div>
+                <div class="modal-badge">
+                    <span>Гарантия ❓</span>
+                    <strong id="modal-guarantee-badge">2 часа</strong>
+                </div>
+            </div>
+
+            <div class="modal-balance">
+                <span>Ваш баланс</span>
+                <div>0 ₽</div>
+            </div>
+
+            <button class="modal-btn-main" id="modal-buy-btn" onclick="alert('Для покупки нужно войти в аккаунт')">🛒 Купить за 310 ₽</button>
+            <button class="modal-btn-gift">🎁 Подарить другу</button>
+
+            <div class="modal-footer-text">
+                После покупки управляйте аккаунтом прямо здесь: код, сброс сессий, замены.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Скрываем прелоадер после загрузки
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('preloader').classList.add('hidden');
+            }, 600);
+        });
+
+        // Реальные товары
+        const products = [
+            { 
+                id: 1, 
+                country: 'Мавритания (+222)', 
+                flag: '🇲🇷', 
+                price: 310, 
+                stars: 350, 
+                guarantee: '2 часа',
+                popularity: 4,
+                desc: 'Качественные аккаунты из Мавритании. Рекомендуется использовать VPN/Proxy для входа. Аккаунты чистые, без спам-блоков.'
+            },
+            { 
+                id: 2, 
+                country: 'Великобритания (+44)', 
+                flag: '🇬🇧', 
+                price: 190, 
+                stars: 225, 
+                guarantee: '24 часа',
+                popularity: 5,
+                desc: 'Британские аккаунты премиум-качества. Идеально подходят для любых задач. Входить строго с VPN Великобритании во избежание блокировок.'
+            },
+            { 
+                id: 3, 
+                country: 'Япония (+81)', 
+                flag: '🇯🇵', 
+                price: 170, 
+                stars: 200, 
+                guarantee: '24 часа',
+                popularity: 3,
+                desc: 'Японские аккаунты. Отличное качество, долгий срок службы. Рекомендуется вход с японского IP-адреса (VPN/Proxy).'
+            },
+            { 
+                id: 4, 
+                country: 'Таиланд (+66)', 
+                flag: '🇹🇭', 
+                price: 170, 
+                stars: 200, 
+                guarantee: '12 часов',
+                popularity: 2,
+                desc: 'Аккаунты из Таиланда. Стабильные и надежные. Для корректной работы используйте тайский VPN при первом входе.'
+            },
+            { 
+                id: 5, 
+                country: 'США (+1)', 
+                flag: '🇺🇸', 
+                price: 117, 
+                stars: 125, 
+                guarantee: '12 часов',
+                popularity: 1,
+                desc: 'Американские аккаунты. Самый популярный выбор. Входить желательно с VPN США. Возможен спам-блок (уточняйте у поддержки).'
+            }
+        ];
+
+        let currentSort = 'cheap';
+        let searchQuery = '';
+
+        function renderCatalog() {
+            const grid = document.getElementById('catalog-grid');
+            let filtered = products.filter(p => p.country.toLowerCase().includes(searchQuery.toLowerCase()));
+
+            if (currentSort === 'cheap') filtered.sort((a,b) => a.price - b.price);
+            if (currentSort === 'expensive') filtered.sort((a,b) => b.price - a.price);
+            if (currentSort === 'popular') filtered.sort((a,b) => b.popularity - a.popularity);
+
+            grid.innerHTML = filtered.map((p, index) => `
+                <div class="card" style="animation-delay: ${index * 0.1}s" onclick="openModal(${p.id})">
+                    <div class="card-header">
+                        <span class="flag">${p.flag}</span>
+                        <span class="card-title">${p.country}</span>
+                    </div>
+                    <div class="tags">
+                        <span class="tag vpn">🌐 VPN страны</span>
+                        <span class="tag">⏱ ${p.guarantee}</span>
+                    </div>
+                    <div class="card-desc">${p.desc}</div>
+                    <div class="card-footer">
+                        <div class="price-block">
+                            <span class="price">${p.price} ₽</span>
+                            <span class="price-stars">или ${p.stars} ⭐</span>
+                        </div>
+                        <button class="buy-btn" onclick="event.stopPropagation(); openModal(${p.id})">Купить</button>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('found-count').textContent = `Найдено: ${filtered.length}`;
+            document.getElementById('count-display').textContent = `${filtered.length} товаров • автодоставка и гарантия`;
+        }
+
+        const modal = document.getElementById('product-modal');
+        const sortBtn = document.getElementById('sort-btn');
+        const sortDropdown = document.getElementById('sort-dropdown');
+        const sortLabel = document.getElementById('sort-label');
+
+        function openModal(id) {
+            const p = products.find(x => x.id === id);
+            if (!p) return;
+            
+            document.getElementById('modal-title').innerHTML = `${p.flag} ${p.country}`;
+            document.getElementById('modal-price').textContent = `${p.price} ₽`;
+            document.getElementById('modal-price-stars').textContent = `или ${p.stars} ⭐`;
+            document.getElementById('modal-desc').innerHTML = `💎 ${p.desc}<br><br><strong>⚠️ ПЕРЕД ПОКУПКОЙ ОБЯЗАТЕЛЬНО ОЗНАКОМЬТЕСЬ С ПРАВИЛАМИ</strong>`;
+            document.getElementById('modal-guarantee').textContent = p.guarantee;
+            document.getElementById('modal-guarantee-badge').textContent = p.guarantee;
+            document.getElementById('modal-buy-btn').textContent = `🛒 Купить за ${p.price} ₽`;
+            
+            modal.classList.add('open');
+        }
+
+        function closeModal() {
+            modal.classList.remove('open');
+        }
+
+        modal.addEventListener('click', (e) => {
+            if (e.target.classList.contains('modal-overlay')) closeModal();
+        });
+
+        // Поиск
+        document.getElementById('search-input').addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            renderCatalog();
+        });
+
+        // Логика кастомного селекта сортировки
+        sortBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            sortBtn.classList.toggle('active');
+            sortDropdown.classList.toggle('open');
+        });
+
+        document.querySelectorAll('.sort-option').forEach(option => {
+            option.addEventListener('click', (e) => {
+                e.stopPropagation();
+                document.querySelectorAll('.sort-option').forEach(o => o.classList.remove('selected'));
+                option.classList.add('selected');
+                sortLabel.textContent = option.textContent.trim();
+                currentSort = option.dataset.value;
+                renderCatalog();
+                sortBtn.classList.remove('active');
+                sortDropdown.classList.remove('open');
+            });
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!sortBtn.contains(e.target) && !sortDropdown.contains(e.target)) {
+                sortBtn.classList.remove('active');
+                sortDropdown.classList.remove('open');
+            }
+        });
+
+        // Лента
+        function initTicker() {
+            const ticker = document.getElementById('ticker');
+            const names = ['kir3fj', 'goga', 'andrey', 'max', 'vlad', 'sergey', 'alex', 'ivan'];
+            const items = [];
+            for (let i = 0; i < 10; i++) {
+                const name = names[Math.floor(Math.random() * names.length)];
+                const product = products[Math.floor(Math.random() * products.length)];
+                items.push(`<div class="ticker-item"><span>${name}</span> — куплено только что ${product.flag} ${product.country}</div>`);
+            }
+            ticker.innerHTML = items.join('') + items.join('');
+        }
+
+        initTicker();
+        renderCatalog();
+    </script>
 </body>
 </html>
